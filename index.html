@@ -298,6 +298,60 @@
     .footer a:hover {
       border-bottom-style: solid;
     }
+
+    .auth-gate {
+      padding: 8px 0 4px;
+    }
+
+    .auth-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .auth-input {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 13px;
+      font-size: 14px;
+      font-family: var(--sans);
+      color: var(--text);
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .auth-input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .auth-btn {
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .auth-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .auth-err {
+      margin: 10px 0 0;
+      min-height: 18px;
+      font-size: 13px;
+      color: var(--error);
+      font-weight: 500;
+    }
   </style>
 </head>
 
@@ -311,7 +365,18 @@
       </div>
     </div>
 
-    <h1 id="t-title">MindReset Pico — Full Flash</h1>
+    <section id="auth-gate" class="auth-gate">
+      <h1 id="t-auth-title"></h1>
+      <p class="subtitle" id="t-auth-subtitle"></p>
+      <form id="auth-form" class="auth-form">
+        <input type="password" id="auth-input" class="auth-input" autocomplete="current-password" required autofocus>
+        <button type="submit" id="t-auth-btn" class="auth-btn"></button>
+      </form>
+      <p id="auth-err" class="auth-err" role="alert"></p>
+    </section>
+
+    <div id="app-content" hidden>
+      <h1 id="t-title">MindReset Pico — Full Flash</h1>
     <p class="subtitle" id="t-subtitle"></p>
 
     <table class="meta-table">
@@ -364,6 +429,7 @@
       </span>
       <span>MindReset Pico (ESP32-S3)</span>
     </footer>
+    </div>
   </main>
 
   <script type="module">
@@ -371,6 +437,9 @@
 
     const EXPECTED_OFFSETS = [0x0, 0x8000, 0x10000, 0xd10000];
     const PICO_CHIP_ID = 9; // ESP32-S3
+    // SHA-256 of the access password (default: "pico123")
+    const AUTH_PASSWORD_SHA256 = '33a9a32e234f824f13e5677defd8702263f037abf496e8996a7acf807e04f259';
+    const AUTH_STORAGE_KEY = 'pico_flasher_auth';
 
     const I18N = {
       vi: {
@@ -403,6 +472,11 @@
         errMissingParts: 'manifest.json phải chứa đủ 4 phần của Full Flash.',
         errMissingOffset: (off) => `Thiếu phần nạp bắt buộc tại địa chỉ 0x${off.toString(16)}.`,
         errChipMismatch: (got) => `Thiết bị đang kết nối là "${got}", không phải "ESP32-S3" (MindReset Pico). Đã hủy trước khi ghi.`,
+        authTitle: 'Truy cập được bảo vệ',
+        authSubtitle: 'Nhập mật khẩu để mở khóa công cụ nạp firmware.',
+        authPlaceholder: 'Nhập mật khẩu…',
+        authUnlock: 'Mở khóa',
+        authWrong: 'Mật khẩu không đúng.',
       },
       en: {
         pageTitle: 'MindReset Pico — Full Flash',
@@ -434,6 +508,11 @@
         errMissingParts: 'manifest.json must contain all 4 full-flash parts.',
         errMissingOffset: (off) => `Missing required flash part at offset 0x${off.toString(16)}.`,
         errChipMismatch: (got) => `Connected chip is "${got}", expected "ESP32-S3" (MindReset Pico). Aborting before write.`,
+        authTitle: 'Protected Access',
+        authSubtitle: 'Enter the password to unlock the firmware flasher.',
+        authPlaceholder: 'Enter password…',
+        authUnlock: 'Unlock',
+        authWrong: 'Incorrect password.',
       }
     };
 
@@ -471,6 +550,14 @@
       btnFlash.textContent = t('btnFlash');
       document.getElementById('t-log-summary').textContent = t('logSummary');
       document.getElementById('t-author-label').textContent = t('authorLabel');
+      document.getElementById('t-auth-title').textContent = t('authTitle');
+      document.getElementById('t-auth-subtitle').textContent = t('authSubtitle');
+      document.getElementById('auth-input').placeholder = t('authPlaceholder');
+      document.getElementById('t-auth-btn').textContent = t('authUnlock');
+      const authErr = document.getElementById('auth-err');
+      if (authErr.dataset.hasError === '1') {
+        authErr.textContent = t('authWrong');
+      }
       if (!manifestData) {
         metaVersion.textContent = t('loadingManifest');
       }
@@ -698,8 +785,37 @@
       }
     });
 
+    const authGate = document.getElementById('auth-gate');
+    const appContent = document.getElementById('app-content');
+    const authForm = document.getElementById('auth-form');
+    const authInput = document.getElementById('auth-input');
+    const authErr = document.getElementById('auth-err');
+
+    function unlockApp() {
+      authGate.hidden = true;
+      appContent.hidden = false;
+      loadManifest();
+    }
+
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const digest = await sha256Hex(new TextEncoder().encode(authInput.value));
+      if (digest === AUTH_PASSWORD_SHA256) {
+        sessionStorage.setItem(AUTH_STORAGE_KEY, AUTH_PASSWORD_SHA256);
+        authErr.textContent = '';
+        delete authErr.dataset.hasError;
+        unlockApp();
+      } else {
+        authErr.dataset.hasError = '1';
+        authErr.textContent = t('authWrong');
+        authInput.select();
+      }
+    });
+
     applyTranslations();
-    loadManifest();
+    if (sessionStorage.getItem(AUTH_STORAGE_KEY) === AUTH_PASSWORD_SHA256) {
+      unlockApp();
+    }
   </script>
 </body>
 
