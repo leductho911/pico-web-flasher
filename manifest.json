@@ -1,9 +1,10 @@
 {
   "name": "kiikoread 墨水屏",
-  "version": "0.3.3-rc106",
+  "version": "0.3.3-rc110",
   "board": "pico",
   "experimental_pie_pixels": false,
   "experimental_text_ripple": false,
+  "experimental_rc110_ripple": false,
   "experimental_reader_panel37": false,
   "experimental_shelf37": false,
   "experimental_fast_reader_panels": false,
@@ -12,6 +13,7 @@
   "experimental_trimmed_waveform": false,
   "experimental_main_clean": false,
   "experimental_network_probe": false,
+  "local_turn_timing": false,
   "local_transfer_start_test": false,
   "experimental_early_power_key": false,
   "requires_bootloader_update": false,
@@ -24,8 +26,8 @@
         {
           "path": "bootloader.bin",
           "offset": 0,
-          "size": 21232,
-          "sha256": "8056208107c8f42f969506342d297959c0e4de1f39d4a3ebc99bcb36b425f97b"
+          "size": 20128,
+          "sha256": "19b7d1bb9013d5dd9376623f4b3731e234c963e1456b98cd730760b90bd82579"
         },
         {
           "path": "partitions.bin",
@@ -36,8 +38,8 @@
         {
           "path": "firmware.bin",
           "offset": 65536,
-          "size": 4185152,
-          "sha256": "d390fd86ff502d88dc93daeaecff4d3e6e7db33524b5d30b91544f7f6444358f"
+          "size": 4069856,
+          "sha256": "25933076cb6bc95bd900288adc1e0e435aabe10441d07d01028c0a7b8bcac96a"
         },
         {
           "path": "ota_data_initial.bin",

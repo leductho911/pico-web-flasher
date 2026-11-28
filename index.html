@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MindReset Pico — Nạp Firmware (Full Flash)</title>
+  <title>Kiikoread — Nạp Firmware (Full Flash)</title>
   <style>
     :root {
       --bg: #f5f5f2;
@@ -93,6 +93,52 @@
     .lang-btn.active {
       background: var(--accent);
       color: #ffffff;
+    }
+
+    .device-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+
+    .device-btn {
+      border: 1px solid var(--border);
+      background: #fafafa;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .device-btn:hover:not(:disabled) {
+      border-color: #a1a1aa;
+    }
+
+    .device-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .device-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .device-btn-name {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .device-btn-chip {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      opacity: 0.78;
+      margin-top: 2px;
     }
 
     h1 {
@@ -358,7 +404,7 @@
 <body>
   <main class="card">
     <div class="top-bar">
-      <span class="badge">ESP32-S3 · USB WebSerial</span>
+      <span class="badge" id="top-badge">ESP32-S3 · USB WebSerial</span>
       <div class="lang-switch" role="group" aria-label="Language switch">
         <button type="button" class="lang-btn active" data-lang="vi">Tiếng Việt</button>
         <button type="button" class="lang-btn" data-lang="en">English</button>
@@ -376,102 +422,143 @@
     </section>
 
     <div id="app-content" hidden>
-      <h1 id="t-title">MindReset Pico — Full Flash</h1>
-    <p class="subtitle" id="t-subtitle"></p>
-
-    <table class="meta-table">
-      <tbody>
-        <tr>
-          <th id="t-th-device"></th>
-          <td id="meta-device">MindReset Pico (ESP32-S3)</td>
-        </tr>
-        <tr>
-          <th id="t-th-version"></th>
-          <td id="meta-version">...</td>
-        </tr>
-        <tr>
-          <th id="t-th-layout"></th>
-          <td id="meta-parts">0x0 bootloader.bin<br>0x8000 partitions.bin<br>0x10000 firmware.bin<br>0xd10000
-            ota_data_initial.bin</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <ol class="steps">
-      <li id="t-step1"></li>
-      <li id="t-step2"></li>
-    </ol>
-
-    <div class="disclaimer" role="note">
-      <strong id="t-disc-title"></strong>
-      <span id="t-disc-body"></span>
-    </div>
-
-    <button type="button" class="btn-flash" id="btn-flash" disabled>Full Flash</button>
-
-    <div class="progress-wrap">
-      <div class="status-row">
-        <span class="status-text" id="status-text"></span>
-        <span class="status-pct" id="status-pct">0%</span>
+      <div class="device-switch" role="group" aria-label="Device selector">
+        <button type="button" class="device-btn active" data-device="pico">
+          <span class="device-btn-name">MindReset Pico</span>
+          <span class="device-btn-chip">ESP32-S3</span>
+        </button>
+        <button type="button" class="device-btn" data-device="metalio47">
+          <span class="device-btn-name">Metalio 4.7" V1.5</span>
+          <span class="device-btn-chip">ESP32-S31</span>
+        </button>
       </div>
-      <progress id="progress-bar" max="100" value="0"></progress>
-    </div>
 
-    <details id="log-details">
-      <summary id="t-log-summary"></summary>
-      <pre id="log-output"></pre>
-    </details>
+      <h1 id="t-title">MindReset Pico — Full Flash</h1>
+      <p class="subtitle" id="t-subtitle"></p>
 
-    <footer class="footer">
-      <span>
-        <span id="t-author-label"></span>:
-        <a href="http://m.me/ductho.info" target="_blank" rel="noopener noreferrer">leductho911</a>
-      </span>
-      <span>MindReset Pico (ESP32-S3)</span>
-    </footer>
+      <table class="meta-table">
+        <tbody>
+          <tr>
+            <th id="t-th-device"></th>
+            <td id="meta-device">MindReset Pico (ESP32-S3)</td>
+          </tr>
+          <tr>
+            <th id="t-th-version"></th>
+            <td id="meta-version">...</td>
+          </tr>
+          <tr>
+            <th id="t-th-layout"></th>
+            <td id="meta-parts">...</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <ol class="steps">
+        <li id="t-step1"></li>
+        <li id="t-step2"></li>
+      </ol>
+
+      <div class="disclaimer" role="note">
+        <strong id="t-disc-title"></strong>
+        <span id="t-disc-body"></span>
+      </div>
+
+      <button type="button" class="btn-flash" id="btn-flash" disabled>Full Flash</button>
+
+      <div class="progress-wrap">
+        <div class="status-row">
+          <span class="status-text" id="status-text"></span>
+          <span class="status-pct" id="status-pct">0%</span>
+        </div>
+        <progress id="progress-bar" max="100" value="0"></progress>
+      </div>
+
+      <details id="log-details">
+        <summary id="t-log-summary"></summary>
+        <pre id="log-output"></pre>
+      </details>
+
+      <footer class="footer">
+        <span>
+          <span id="t-author-label"></span>:
+          <a href="http://m.me/ductho.info" target="_blank" rel="noopener noreferrer">leductho911</a>
+        </span>
+        <span id="footer-device">MindReset Pico (ESP32-S3)</span>
+      </footer>
     </div>
   </main>
 
   <script type="module">
     import { ESPLoader, Transport } from './esptool-js-0.7.0.js';
+    import { S31Transport } from './metalio-transport.js';
+    import { connectS31, prepareS31Flash } from './metalio-connection.js';
 
-    const EXPECTED_OFFSETS = [0x0, 0x8000, 0x10000, 0xd10000];
-    const PICO_CHIP_ID = 9; // ESP32-S3
+    const DEVICES = {
+      pico: {
+        id: 'pico',
+        name: 'MindReset Pico',
+        chipName: 'ESP32-S3',
+        chipId: 9,
+        defaultProject: 'Read_Pico',
+        manifestPath: './manifest.json',
+        basePath: './',
+        expectedOffsets: [0x0, 0x8000, 0x10000, 0xd10000],
+        badge: 'ESP32-S3 · USB WebSerial',
+        label: 'MindReset Pico (ESP32-S3)',
+        isS31: false,
+      },
+      metalio47: {
+        id: 'metalio47',
+        name: 'Metalio 4.7" V1.5',
+        chipName: 'ESP32-S31',
+        chipId: 32,
+        defaultProject: 'Kiikoread_Metalio_S31',
+        manifestPath: './metalio/manifest.json',
+        basePath: './metalio/',
+        expectedOffsets: [0x2000, 0x8000, 0xd000, 0x10000],
+        badge: 'ESP32-S31 · USB WebSerial',
+        label: 'Metalio 4.7" V1.5 (ESP32-S31)',
+        isS31: true,
+      },
+    };
+
     // SHA-256 of the access password (default: "pico123")
     const AUTH_PASSWORD_SHA256 = '33a9a32e234f824f13e5677defd8702263f037abf496e8996a7acf807e04f259';
     const AUTH_STORAGE_KEY = 'pico_flasher_auth';
 
     const I18N = {
       vi: {
-        pageTitle: 'MindReset Pico — Nạp Firmware (Full Flash)',
-        title: 'MindReset Pico — Full Flash',
+        pageTitle: (dev) => `${dev.name} — Nạp Firmware (Full Flash)`,
+        title: (dev) => `${dev.name} — Full Flash`,
         subtitle: 'Nạp đầy đủ bootloader, bảng phân vùng, firmware ứng dụng và đặt lại phân vùng khởi động về <code>ota_0</code>.',
         thDevice: 'Thiết bị',
         thVersion: 'Phiên bản',
         thLayout: 'Bố cục Flash',
         loadingManifest: 'Đang tải manifest.json…',
-        step1: 'Kết nối <strong>MindReset Pico</strong> qua cáp USB và đưa máy vào <strong>chế độ BOOT</strong> (trên máy: <em>Cài đặt → Chế độ BOOT nạp ROM → Vào chế độ BOOT</em>).',
-        step2: 'Nhấn nút <strong>Full Flash</strong> bên dưới và chọn cổng USB Serial/JTAG của ESP32-S3.',
+        step1: (dev) => dev.isS31
+          ? `Kết nối <strong>${dev.name}</strong> qua cáp USB và đưa máy vào <strong>chế độ BOOT</strong> (trên máy: <em>Cài đặt → Nâng cấp &amp; khôi phục → Chế độ BOOT nạp ROM</em>, hoặc giữ nút AI/BOOT khi cắm cáp).`
+          : `Kết nối <strong>${dev.name}</strong> qua cáp USB và đưa máy vào <strong>chế độ BOOT</strong> (trên máy: <em>Cài đặt → Chế độ BOOT nạp ROM → Vào chế độ BOOT</em>).`,
+        step2: (dev) => `Nhấn nút <strong>Full Flash</strong> bên dưới và chọn cổng USB Serial/JTAG của ${dev.chipName}.`,
         discTitle: 'Miễn trừ trách nhiệm (Disclaimer)',
-        discBody: 'Công cụ này được cung cấp nguyên trạng. Việc nạp firmware luôn tiềm ẩn rủi ro; bạn tự chịu hoàn toàn trách nhiệm đối với mọi vấn đề phát sinh trên thiết bị của mình.',
+        discBody: 'Công cụ này được cung cấp nguyên trạng. Việc nạp firmware luôn tiềm ẩn rủi ro; hãy kiểm tra đúng dòng máy trước khi nạp. Bạn tự chịu hoàn toàn trách nhiệm đối với mọi vấn đề phát sinh trên thiết bị của mình.',
         btnFlash: 'Full Flash',
         logSummary: 'Nhật ký nạp (Console Log)',
         authorLabel: 'Tác giả',
         statusChecking: 'Đang kiểm tra gói firmware…',
         statusNoWebSerial: 'Trình duyệt không hỗ trợ WebSerial. Vui lòng dùng Chrome hoặc Edge qua HTTPS / localhost.',
-        statusReady: 'Sẵn sàng nạp firmware cho MindReset Pico.',
+        statusReady: (dev) => `Sẵn sàng nạp firmware cho ${dev.name}.`,
         statusPkgErr: (msg) => `Lỗi gói firmware: ${msg}`,
         statusDownloading: (path, i, n) => `Đang tải và kiểm tra ${path} (${i}/${n})…`,
-        statusConnecting: 'Đang kết nối MindReset Pico (ESP32-S3)…',
+        statusConnecting: (dev) => `Đang kết nối ${dev.name} (${dev.chipName})…`,
         statusWriting: 'Đang nạp Full Flash (không rút cáp USB)…',
         statusFlashingPart: (name, addr) => `Đang nạp ${name} (0x${addr.toString(16)})…`,
-        statusResetting: 'Đang khởi động lại Pico vào firmware mới…',
+        statusResetting: (dev) => `Đang khởi động lại ${dev.name} vào firmware mới…`,
         statusDone: (ver) => `Nạp Full Flash hoàn tất (${ver})! Nếu máy vẫn ở chế độ BOOT, hãy bấm nút Reset một lần.`,
         statusFailed: (msg) => `Nạp thất bại: ${msg}`,
-        errNotPicoManifest: 'manifest.json không phải gói dành cho MindReset Pico (ESP32-S3).',
+        errWrongManifest: (dev) => `manifest.json không phải gói dành cho ${dev.name} (${dev.chipName}).`,
         errMissingParts: 'manifest.json phải chứa đủ 4 phần của Full Flash.',
         errMissingOffset: (off) => `Thiếu phần nạp bắt buộc tại địa chỉ 0x${off.toString(16)}.`,
-        errChipMismatch: (got) => `Thiết bị đang kết nối là "${got}", không phải "ESP32-S3" (MindReset Pico). Đã hủy trước khi ghi.`,
+        errChipMismatch: (got, dev) => `Thiết bị đang kết nối là "${got}", không phải "${dev.chipName}" (${dev.name}). Đã hủy trước khi ghi.`,
         authTitle: 'Truy cập được bảo vệ',
         authSubtitle: 'Nhập mật khẩu để mở khóa công cụ nạp firmware.',
         authPlaceholder: 'Nhập mật khẩu…',
@@ -479,35 +566,37 @@
         authWrong: 'Mật khẩu không đúng.',
       },
       en: {
-        pageTitle: 'MindReset Pico — Full Flash',
-        title: 'MindReset Pico — Full Flash',
+        pageTitle: (dev) => `${dev.name} — Full Flash`,
+        title: (dev) => `${dev.name} — Full Flash`,
         subtitle: 'Flashes bootloader, partition table, application firmware, and resets active OTA slot to <code>ota_0</code>.',
         thDevice: 'Device',
         thVersion: 'Version',
         thLayout: 'Flash Layout',
         loadingManifest: 'Loading manifest.json…',
-        step1: 'Connect your <strong>MindReset Pico</strong> via USB and enter <strong>BOOT mode</strong> (on device: <em>Settings → Upgrade &amp; Recovery → BOOT Flash</em>).',
-        step2: 'Click <strong>Full Flash</strong> below and select the Espressif USB Serial/JTAG port.',
+        step1: (dev) => dev.isS31
+          ? `Connect your <strong>${dev.name}</strong> via USB and enter <strong>BOOT mode</strong> (on device: <em>Settings → Upgrade &amp; Recovery → BOOT Flash</em>, or hold AI/BOOT while plugging in USB).`
+          : `Connect your <strong>${dev.name}</strong> via USB and enter <strong>BOOT mode</strong> (on device: <em>Settings → Upgrade &amp; Recovery → BOOT Flash</em>).`,
+        step2: (dev) => `Click <strong>Full Flash</strong> below and select the Espressif USB Serial/JTAG port (${dev.chipName}).`,
         discTitle: 'Disclaimer',
-        discBody: 'This tool is provided as-is. Flashing firmware carries inherent risk; you proceed entirely at your own risk and assume full responsibility for your device.',
+        discBody: 'This tool is provided as-is. Flashing firmware carries inherent risk; verify the selected board matches your device before flashing. You proceed entirely at your own risk and assume full responsibility for your device.',
         btnFlash: 'Full Flash',
         logSummary: 'Flasher Console Log',
         authorLabel: 'Author',
         statusChecking: 'Checking firmware package…',
         statusNoWebSerial: 'WebSerial is not supported in this browser. Use Chrome or Edge over HTTPS / localhost.',
-        statusReady: 'Ready to flash MindReset Pico.',
+        statusReady: (dev) => `Ready to flash ${dev.name}.`,
         statusPkgErr: (msg) => `Package error: ${msg}`,
         statusDownloading: (path, i, n) => `Downloading & verifying ${path} (${i}/${n})…`,
-        statusConnecting: 'Connecting to MindReset Pico (ESP32-S3)…',
+        statusConnecting: (dev) => `Connecting to ${dev.name} (${dev.chipName})…`,
         statusWriting: 'Writing Full Flash (do not unplug USB)…',
         statusFlashingPart: (name, addr) => `Flashing ${name} (0x${addr.toString(16)})…`,
-        statusResetting: 'Resetting Pico into new firmware…',
-        statusDone: (ver) => `Full Flash complete (${ver})! If Pico stays in BOOT mode, press Reset once.`,
+        statusResetting: (dev) => `Resetting ${dev.name} into new firmware…`,
+        statusDone: (ver) => `Full Flash complete (${ver})! If the device stays in BOOT mode, press Reset once.`,
         statusFailed: (msg) => `Flash failed: ${msg}`,
-        errNotPicoManifest: 'manifest.json is not a MindReset Pico (ESP32-S3) package.',
+        errWrongManifest: (dev) => `manifest.json is not a ${dev.name} (${dev.chipName}) package.`,
         errMissingParts: 'manifest.json must contain all 4 full-flash parts.',
         errMissingOffset: (off) => `Missing required flash part at offset 0x${off.toString(16)}.`,
-        errChipMismatch: (got) => `Connected chip is "${got}", expected "ESP32-S3" (MindReset Pico). Aborting before write.`,
+        errChipMismatch: (got, dev) => `Connected chip is "${got}", expected "${dev.chipName}" (${dev.name}). Aborting before write.`,
         authTitle: 'Protected Access',
         authSubtitle: 'Enter the password to unlock the firmware flasher.',
         authPlaceholder: 'Enter password…',
@@ -521,14 +610,27 @@
     const statusPct = document.getElementById('status-pct');
     const progressBar = document.getElementById('progress-bar');
     const logOutput = document.getElementById('log-output');
+    const metaDevice = document.getElementById('meta-device');
     const metaVersion = document.getElementById('meta-version');
     const metaParts = document.getElementById('meta-parts');
+    const topBadge = document.getElementById('top-badge');
+    const footerDevice = document.getElementById('footer-device');
     const langButtons = document.querySelectorAll('.lang-btn');
+    const deviceButtons = document.querySelectorAll('.device-btn');
 
     let currentLang = localStorage.getItem('pico_flasher_lang') === 'en' ? 'en' : 'vi';
+    let currentDeviceId = localStorage.getItem('pico_flasher_device') === 'metalio47' ? 'metalio47' : 'pico';
+    const urlDevice = new URLSearchParams(window.location.search).get('device');
+    if (urlDevice === 'metalio' || urlDevice === 'metalio47') currentDeviceId = 'metalio47';
+    else if (urlDevice === 'pico') currentDeviceId = 'pico';
+
     let manifestData = null;
     let busy = false;
     let lastStatusState = { key: 'statusChecking', args: [], kind: '' };
+
+    function currentDevice() {
+      return DEVICES[currentDeviceId];
+    }
 
     function t(key, ...args) {
       const val = I18N[currentLang][key];
@@ -536,15 +638,19 @@
     }
 
     function applyTranslations() {
+      const dev = currentDevice();
       document.documentElement.lang = currentLang;
-      document.title = t('pageTitle');
-      document.getElementById('t-title').textContent = t('title');
+      document.title = t('pageTitle', dev);
+      topBadge.textContent = dev.badge;
+      metaDevice.textContent = dev.label;
+      footerDevice.textContent = dev.label;
+      document.getElementById('t-title').textContent = t('title', dev);
       document.getElementById('t-subtitle').innerHTML = t('subtitle');
       document.getElementById('t-th-device').textContent = t('thDevice');
       document.getElementById('t-th-version').textContent = t('thVersion');
       document.getElementById('t-th-layout').textContent = t('thLayout');
-      document.getElementById('t-step1').innerHTML = t('step1');
-      document.getElementById('t-step2').innerHTML = t('step2');
+      document.getElementById('t-step1').innerHTML = t('step1', dev);
+      document.getElementById('t-step2').innerHTML = t('step2', dev);
       document.getElementById('t-disc-title').textContent = t('discTitle');
       document.getElementById('t-disc-body').textContent = t('discBody');
       btnFlash.textContent = t('btnFlash');
@@ -564,6 +670,9 @@
       langButtons.forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === currentLang);
       });
+      deviceButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.device === currentDeviceId);
+      });
       if (lastStatusState?.key) {
         statusText.textContent = t(lastStatusState.key, ...(lastStatusState.args || []));
         statusText.className = 'status-text' + (lastStatusState.kind ? ' ' + lastStatusState.kind : '');
@@ -577,6 +686,22 @@
         currentLang = nextLang;
         localStorage.setItem('pico_flasher_lang', currentLang);
         applyTranslations();
+      });
+    });
+
+    deviceButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (busy) return;
+        const nextDevice = btn.dataset.device === 'metalio47' ? 'metalio47' : 'pico';
+        if (nextDevice === currentDeviceId) return;
+        currentDeviceId = nextDevice;
+        localStorage.setItem('pico_flasher_device', currentDeviceId);
+        manifestData = null;
+        btnFlash.disabled = true;
+        setProgress(0);
+        logOutput.textContent = '';
+        applyTranslations();
+        loadManifest();
       });
     });
 
@@ -603,14 +728,14 @@
       return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    function verifyAppHeader(bytes, expectedProject, expectedVersion) {
+    function verifyAppHeader(bytes, expectedProject, expectedVersion, dev) {
       const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
       if (bytes.length < 288 || bytes[0] !== 0xe9 || view.getUint32(32, true) !== 0xabcd5432) {
         throw new Error('firmware.bin is not a valid ESP32 app image.');
       }
       const chipId = view.getUint16(12, true);
-      if (chipId !== PICO_CHIP_ID) {
-        throw new Error(`firmware.bin chip ID mismatch (expected ${PICO_CHIP_ID} for ESP32-S3, got ${chipId}).`);
+      if (chipId !== dev.chipId) {
+        throw new Error(`firmware.bin chip ID mismatch (expected ${dev.chipId} for ${dev.chipName}, got ${chipId}).`);
       }
       const readField = (offset) => {
         const slice = bytes.slice(offset, offset + 32);
@@ -627,48 +752,56 @@
     }
 
     async function loadManifest() {
+      const dev = currentDevice();
+      setStatusKey('statusChecking');
+      metaParts.textContent = '...';
       if (!('serial' in navigator)) {
         setStatusKey('statusNoWebSerial', [], 'err');
         return;
       }
       try {
-        const res = await fetch('./manifest.json', { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status} loading manifest.json`);
+        const url = new URL(dev.manifestPath, window.location.href);
+        url.searchParams.set('t', Date.now().toString());
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status} loading ${dev.manifestPath}`);
         const manifest = await res.json();
-        if (manifest.board !== 'pico' || manifest.builds?.[0]?.chipFamily !== 'ESP32-S3') {
-          throw new Error(t('errNotPicoManifest'));
+        if (manifest.board !== dev.id || manifest.builds?.[0]?.chipFamily !== dev.chipName) {
+          throw new Error(t('errWrongManifest', dev));
         }
         const parts = manifest.builds[0].parts;
         if (!Array.isArray(parts) || parts.length !== 4) {
           throw new Error(t('errMissingParts'));
         }
-        for (const offset of EXPECTED_OFFSETS) {
+        for (const offset of dev.expectedOffsets) {
           if (!parts.some(p => p.offset === offset)) {
             throw new Error(t('errMissingOffset', offset));
           }
         }
+        if (currentDeviceId !== dev.id) return;
         manifestData = manifest;
-        metaVersion.textContent = `${manifest.project || 'Read_Pico'} ${manifest.version}`;
+        metaVersion.textContent = `${manifest.project || dev.defaultProject} ${manifest.version}`;
         metaParts.innerHTML = parts
           .slice()
           .sort((a, b) => a.offset - b.offset)
           .map(p => `0x${p.offset.toString(16).padEnd(6, ' ')} ${p.path} (${(p.size / 1024).toFixed(1)} KB)`)
           .join('<br>');
         btnFlash.disabled = false;
-        setStatusKey('statusReady');
+        setStatusKey('statusReady', [dev]);
       } catch (err) {
+        if (currentDeviceId !== dev.id) return;
         setStatusKey('statusPkgErr', [err.message], 'err');
         log(err.stack || err.message);
       }
     }
 
-    async function downloadAndVerifyParts(manifest) {
+    async function downloadAndVerifyParts(manifest, dev) {
       const rawParts = manifest.builds[0].parts.slice().sort((a, b) => a.offset - b.offset);
       const verified = [];
+      const baseURL = new URL(dev.basePath, window.location.href);
       for (let i = 0; i < rawParts.length; i++) {
         const part = rawParts[i];
         setStatusKey('statusDownloading', [part.path, i + 1, rawParts.length]);
-        const url = new URL(part.path, window.location.href);
+        const url = new URL(part.path, baseURL);
         url.searchParams.set('t', Date.now().toString());
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) {
@@ -686,12 +819,12 @@
         }
         if (part.path === 'bootloader.bin') {
           const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-          if (data[0] !== 0xe9 || view.getUint16(12, true) !== PICO_CHIP_ID) {
-            throw new Error('bootloader.bin is not a valid ESP32-S3 bootloader.');
+          if (data[0] !== 0xe9 || view.getUint16(12, true) !== dev.chipId) {
+            throw new Error(`bootloader.bin is not a valid ${dev.chipName} bootloader.`);
           }
         }
         if (part.path === 'firmware.bin') {
-          verifyAppHeader(data, manifest.project || 'Read_Pico', manifest.version);
+          verifyAppHeader(data, manifest.project || dev.defaultProject, manifest.version, dev);
         }
         log(`Verified ${part.path} @ 0x${part.offset.toString(16)} (${data.length} bytes, sha256=${(part.sha256 || '').slice(0, 12)}…)`);
         verified.push({ data, address: part.offset, name: part.path });
@@ -701,8 +834,10 @@
 
     btnFlash.addEventListener('click', async () => {
       if (busy || !manifestData) return;
+      const dev = currentDevice();
       busy = true;
       btnFlash.disabled = true;
+      deviceButtons.forEach(b => { b.disabled = true; });
       logOutput.textContent = '';
       setProgress(0);
 
@@ -710,30 +845,55 @@
       let loader = null;
       try {
         const port = await navigator.serial.requestPort({
-          filters: [{ usbVendorId: 0x303a }]
+          filters: dev.isS31
+            ? [{ usbVendorId: 0x303a, usbProductId: 0x1001 }]
+            : [{ usbVendorId: 0x303a }]
         });
 
-        const fileArray = await downloadAndVerifyParts(manifestData);
+        const fileArray = await downloadAndVerifyParts(manifestData, dev);
         const totalBytes = fileArray.reduce((sum, item) => sum + item.data.length, 0);
 
-        setStatusKey('statusConnecting');
-        transport = new Transport(port);
-        loader = new ESPLoader({
-          transport,
-          baudrate: 115200,
-          romBaudrate: 115200,
-          terminal: {
-            clean() { },
-            write(str) { log(str); },
-            writeLine(str) { log(str); }
+        setStatusKey('statusConnecting', [dev]);
+        if (dev.isS31) {
+          transport = new S31Transport(port);
+          loader = new ESPLoader({
+            transport,
+            baudrate: 115200,
+            romBaudrate: 115200,
+            serialOptions: { bufferSize: 65536 },
+            terminal: {
+              clean() { },
+              write(str) { log(str); },
+              writeLine(str) { log(str); }
+            }
+          });
+          await connectS31(loader);
+          const chipName = loader.chip?.CHIP_NAME || '';
+          log(`Connected chip: ${chipName}`);
+          if (chipName !== dev.chipName || loader.chip?.IMAGE_CHIP_ID !== dev.chipId) {
+            throw new Error(t('errChipMismatch', chipName, dev));
           }
-        });
-
-        await loader.main();
-        const chipName = loader.chip?.CHIP_NAME || '';
-        log(`Connected chip: ${chipName}`);
-        if (chipName !== 'ESP32-S3') {
-          throw new Error(t('errChipMismatch', chipName));
+          const capacity = await loader.detectFlashSize();
+          await prepareS31Flash(loader, loader.flashSizeBytes(capacity));
+          log(`S31 Flash ready: ${capacity}`);
+        } else {
+          transport = new Transport(port);
+          loader = new ESPLoader({
+            transport,
+            baudrate: 115200,
+            romBaudrate: 115200,
+            terminal: {
+              clean() { },
+              write(str) { log(str); },
+              writeLine(str) { log(str); }
+            }
+          });
+          await loader.main();
+          const chipName = loader.chip?.CHIP_NAME || '';
+          log(`Connected chip: ${chipName}`);
+          if (chipName !== dev.chipName) {
+            throw new Error(t('errChipMismatch', chipName, dev));
+          }
         }
 
         let completedBytes = 0;
@@ -759,11 +919,18 @@
         });
 
         setProgress(100);
-        setStatusKey('statusResetting');
+        setStatusKey('statusResetting', [dev]);
         try {
-          await transport.setRTS(true);
-          await new Promise(r => setTimeout(r, 100));
-          await loader.after('hard_reset');
+          if (dev.isS31) {
+            await loader.writeReg(0x20801018, 0x50d83aa1);
+            await loader.writeReg(0x20801004, 2000);
+            await loader.writeReg(0x20801000, 0xd0000102);
+            await loader.writeReg(0x20801018, 0);
+          } else {
+            await transport.setRTS(true);
+            await new Promise(r => setTimeout(r, 100));
+            await loader.after('hard_reset');
+          }
         } catch (resetErr) {
           log(`Reset note: ${resetErr.message}`);
         }
@@ -782,6 +949,7 @@
         }
         busy = false;
         btnFlash.disabled = false;
+        deviceButtons.forEach(b => { b.disabled = false; });
       }
     });
 

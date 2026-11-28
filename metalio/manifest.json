@@ -1,0 +1,53 @@
+{
+  "name": "Metalio 4.7 V1.5",
+  "version": "0.3.3-rc118",
+  "board": "metalio47",
+  "experimental_pie_pixels": false,
+  "experimental_text_ripple": true,
+  "experimental_rc110_ripple": true,
+  "experimental_reader_panel37": false,
+  "experimental_shelf37": false,
+  "experimental_fast_reader_panels": false,
+  "experimental_du14": false,
+  "experimental_settings_short_motion": false,
+  "experimental_trimmed_waveform": false,
+  "experimental_main_clean": false,
+  "experimental_network_probe": false,
+  "local_turn_timing": false,
+  "local_transfer_start_test": false,
+  "experimental_early_power_key": true,
+  "requires_bootloader_update": true,
+  "project": "Kiikoread_Metalio_S31",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S31",
+      "parts": [
+        {
+          "path": "bootloader.bin",
+          "offset": 8192,
+          "size": 24112,
+          "sha256": "533c14a8f6845e94e15c71d1e9dbd52380c7ab12dab463538413e27ce57c5516"
+        },
+        {
+          "path": "partitions.bin",
+          "offset": 32768,
+          "size": 3072,
+          "sha256": "6a5500c826a7957e06233d2a580e8378106ce88a31db2857ccb5333a3c5f84bc"
+        },
+        {
+          "path": "firmware.bin",
+          "offset": 65536,
+          "size": 5211520,
+          "sha256": "379fdc40cb1f9bee98afd1f1f1140f2a4100835f32f5569e7bc1727466b7d337"
+        },
+        {
+          "path": "ota_data_initial.bin",
+          "offset": 53248,
+          "size": 8192,
+          "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
+        }
+      ]
+    }
+  ]
+}
