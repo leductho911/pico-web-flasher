@@ -38,8 +38,8 @@
         {
           "path": "firmware.bin",
           "offset": 65536,
-          "size": 5211520,
-          "sha256": "379fdc40cb1f9bee98afd1f1f1140f2a4100835f32f5569e7bc1727466b7d337"
+          "size": 5226144,
+          "sha256": "a544bbcae65e5a3f8d30741d0d8b0e4cf5c198cb47b078f7a4a915d443b7ef78"
         },
         {
           "path": "ota_data_initial.bin",

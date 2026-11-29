@@ -27,7 +27,7 @@
           "path": "bootloader.bin",
           "offset": 0,
           "size": 20128,
-          "sha256": "19b7d1bb9013d5dd9376623f4b3731e234c963e1456b98cd730760b90bd82579"
+          "sha256": "42318f79c0967a0728ce1f398f18f243918f39ae6189df076d8f5def5d447ccc"
         },
         {
           "path": "partitions.bin",
@@ -38,8 +38,8 @@
         {
           "path": "firmware.bin",
           "offset": 65536,
-          "size": 4069856,
-          "sha256": "25933076cb6bc95bd900288adc1e0e435aabe10441d07d01028c0a7b8bcac96a"
+          "size": 4089232,
+          "sha256": "9c482e211565d3701880de1512e0f63386e1c80753843a61851cd94ea7603c6e"
         },
         {
           "path": "ota_data_initial.bin",
